@@ -2,5 +2,5 @@
 uvicorn[standard]
 pydantic
 chromadb
-sentence-transformers
-langchain-text-splitters
+python-dotenv
+openai

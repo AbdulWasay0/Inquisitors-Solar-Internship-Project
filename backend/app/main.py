@@ -1,7 +1,9 @@
-﻿from fastapi import FastAPI
+﻿from pathlib import Path
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from .chat import router as chat_router
-from .knowledge import KNOWLEDGE
 from .recommend import make_recommendation
 from .schemas import RecommendationRequest, RecommendationResponse
 
@@ -16,13 +18,17 @@ app.add_middleware(
 
 app.include_router(chat_router)
 
+
 @app.get("/health")
 def health():
     return {"ok": True}
 
+
 @app.get("/knowledge")
 def knowledge():
-    return [{"topic": x["topic"], "source": x["source"]} for x in KNOWLEDGE]
+    data = Path(__file__).resolve().parents[1] / "data"
+    return [{"topic": f.stem, "source": f.name} for f in sorted(data.glob("*.md"))]
+
 
 @app.post("/recommend", response_model=RecommendationResponse)
 def recommend(data: RecommendationRequest):
